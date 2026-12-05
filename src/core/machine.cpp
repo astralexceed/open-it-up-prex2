@@ -207,7 +207,8 @@ void Machine::draw_spr(Gl2D& gl, const Spr& spr, int piece, bool additive) {
     if (!p.texture.valid()) continue;
     const float x0 = p.x, x1 = p.x + p.w, y0 = 480.0f - p.y, y1 = 480.0f - (p.y + p.h);
     const float u0 = p.u0 / 256.0f, u1 = p.u1 / 256.0f, v0 = p.v0 / 256.0f, v1 = p.v1 / 256.0f;
-    gl.quad(p.texture.id, {x0, y0, u0, v0}, {x1, y0, u1, v0}, {x1, y1, u1, v1}, {x0, y1, u0, v1});
+    gl.tile(p.texture.id, p.texture.width, p.texture.height, {x0, y0, u0, v0}, {x1, y0, u1, v0}, {x1, y1, u1, v1},
+            {x0, y1, u0, v1});
   }
   gl.set_additive(false);
 }
@@ -217,7 +218,8 @@ void Machine::draw_spr_piece_up(Gl2D& gl, const SprPiece& p) {
   if (!p.texture.valid()) return;
   const float x0 = p.x, x1 = p.x + p.w, y0 = p.y, y1 = p.y + p.h;
   const float u0 = p.u0 / 256.0f, u1 = p.u1 / 256.0f, v0 = p.v0 / 256.0f, v1 = p.v1 / 256.0f;
-  gl.quad(p.texture.id, {x0, y1, u0, v0}, {x1, y1, u1, v0}, {x1, y0, u1, v1}, {x0, y0, u0, v1});
+  gl.tile(p.texture.id, p.texture.width, p.texture.height, {x0, y1, u0, v0}, {x1, y1, u1, v0}, {x1, y0, u1, v1},
+          {x0, y0, u0, v1});
 }
 
 // ---- Coins: credits, coins and spending them.
@@ -516,7 +518,7 @@ void Machine::draw_number(Gl2D& gl, int value, int x, int y) {
     const float u0 = static_cast<float>(d) * 0.0546875f + 0.3046875f, v0 = 0.1796875f;
     const float u1 = u0 + 0.0546875f, v1 = v0 + 0.0546875f;
     const auto fx = static_cast<float>(x), fy = static_cast<float>(y);
-    gl.quad(ui_.font.id, {fx, fy + 14, u0, v0}, {fx, fy, u0, v1}, {fx + 14, fy, u1, v1}, {fx + 14, fy + 14, u1, v0});
+    gl.tile(ui_.font.id, ui_.font.width, ui_.font.height, {fx, fy + 14, u0, v0}, {fx, fy, u0, v1}, {fx + 14, fy, u1, v1}, {fx + 14, fy + 14, u1, v0});
     value /= 10;
     x -= 12;
   } while (value != 0);

@@ -387,7 +387,7 @@ void GlRenderer::render(const DrawList& list, int width, int height) {
     glBindFramebuffer(GL_FRAMEBUFFER, target_framebuffer_);
     glViewport(0, 0, screen.width, screen.height);
     glClear(GL_COLOR_BUFFER_BIT);
-    draw_content(list);
+    draw_content_opaque(list);
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
     draw_crt(screen, height);
     if (uses_bezel()) draw_bezel(bezel_rect(width, height), height);
@@ -398,7 +398,16 @@ void GlRenderer::render(const DrawList& list, int width, int height) {
   view_origin_x_ = static_cast<float>(screen.x);
   view_origin_y_ = static_cast<float>(height - screen.y - screen.height);
   glViewport(screen.x, height - screen.y - screen.height, screen.width, screen.height);
+  draw_content_opaque(list);
+}
+
+// The original's screen is 16-bit RGB with no alpha: the blends that read the destination
+// (SRC_ALPHA_SATURATE takes min(source alpha, 1 - destination alpha)) always find an alpha
+// of 1. The CRT mode draws into an RGBA texture, so the alpha is cleared to 1 and kept there.
+void GlRenderer::draw_content_opaque(const DrawList& list) {
+  glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_FALSE);
   draw_content(list);
+  glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
 }
 
 void GlRenderer::draw_content(const DrawList& list) {

@@ -150,8 +150,8 @@ void Machine::mode_load() {
 
 void Machine::draw_mode_card(Gl2D& gl, int place) {
   const Texture& t = mode_cards_[place_mode(place)];
-  const TextureId texture = t.valid() ? t.id : white_.id;
-  gl.quad(texture, {-115, -88, 0.0390625f, 0.69140625f}, {115, -88, 0.9375f, 0.69140625f}, {115, 88, 0.9375f, 0},
+  const Texture& card = t.valid() ? t : white_;
+  gl.tile(card.id, card.width, card.height, {-115, -88, 0.0390625f, 0.69140625f}, {115, -88, 0.9375f, 0.69140625f}, {115, 88, 0.9375f, 0},
           {-115, 88, 0.0390625f, 0});
 }
 
@@ -160,10 +160,11 @@ void Machine::draw_jacket(Gl2D& gl, int place) {
   for (int e = 0; e < 37; ++e) {
     for (int j = 0; j < 4; ++j) {
       if (kJacketSongs[e][j] != song) continue;
-      const TextureId texture = jackets_[e].valid() ? jackets_[e].id : white_.id;
+      const Texture& jacket = jackets_[e].valid() ? jackets_[e] : white_;
       const float u0 = static_cast<float>(j % 2) * 0.5f, u1 = u0 + 0.5f;
       const float v0 = static_cast<float>(j / 2) * 0.375f, v1 = v0 + 0.375f;
-      gl.quad(texture, {-110, -81, u0, v1}, {110, -81, u1, v1}, {110, 81, u1, v0}, {-110, 81, u0, v0});
+      gl.tile(jacket.id, jacket.width, jacket.height, {-110, -81, u0, v1}, {110, -81, u1, v1}, {110, 81, u1, v0},
+              {-110, 81, u0, v0});
       return;
     }
   }
@@ -243,7 +244,7 @@ void Machine::draw_countdown(Gl2D& gl, int seconds) {
     const float v0 = static_cast<float>(dg / 5) * 0.15625f + 0.6328125f;
     const float u1 = u0 + 0.1875f, v1 = v0 + 0.15625f;
     const auto fx = static_cast<float>(x);
-    gl.quad(digits_.id, {fx, 437 + 40, u0, v0}, {fx, 437, u0, v1}, {fx + 48, 437, u1, v1}, {fx + 48, 437 + 40, u1, v0});
+    gl.tile(digits_.id, digits_.width, digits_.height, {fx, 437 + 40, u0, v0}, {fx, 437, u0, v1}, {fx + 48, 437, u1, v1}, {fx + 48, 437 + 40, u1, v0});
     value /= 10;
     x -= 38;
   }
@@ -802,7 +803,7 @@ void Machine::draw_level(Gl2D& gl) {
   if (level == 99) {
     for (const int x : {5, -13}) {
       const auto fx = static_cast<float>(x);
-      gl.quad(ui_.font.id, {fx, 31, 0.86328125f, 0.18359375f}, {fx, -5, 0.86328125f, 0.25390625f},
+      gl.tile(ui_.font.id, ui_.font.width, ui_.font.height, {fx, 31, 0.86328125f, 0.18359375f}, {fx, -5, 0.86328125f, 0.25390625f},
               {fx + 32, -5, 0.94140625f, 0.25390625f}, {fx + 32, 31, 0.94140625f, 0.18359375f});
     }
   } else {
@@ -812,7 +813,7 @@ void Machine::draw_level(Gl2D& gl) {
       const float u0 = static_cast<float>(dg % 8) * 0.125f, v0 = static_cast<float>(dg / 8) * 0.12109375f + 0.3046875f;
       const float u1 = u0 + 0.125f, v1 = v0 + 0.12109375f;
       const auto fx = static_cast<float>(x);
-      gl.quad(ui_.font.id, {fx, 31, u0, v0}, {fx, 0, u0, v1}, {fx + 32, 0, u1, v1}, {fx + 32, 31, u1, v0});
+      gl.tile(ui_.font.id, ui_.font.width, ui_.font.height, {fx, 31, u0, v0}, {fx, 0, u0, v1}, {fx + 32, 0, u1, v1}, {fx + 32, 31, u1, v0});
       value /= 10;
       x -= 22;
     }

@@ -68,7 +68,7 @@ void Machine::draw_card(Gl2D& gl, int song) {
       if (kCardSongs[c][k] != song || !cd_tex_[c].valid()) continue;
       const float u = kU[k % 2], v = kV[k / 2];
       const float u1 = u + 0.49609375f, v1 = v + 0.375f;
-      gl.quad(cd_tex_[c].id, {-82, -63, u, v1}, {82, -63, u1, v1}, {82, 63, u1, v}, {-82, 63, u, v});
+      gl.tile(cd_tex_[c].id, cd_tex_[c].width, cd_tex_[c].height, {-82, -63, u, v1}, {82, -63, u1, v1}, {82, 63, u1, v}, {-82, 63, u, v});
     }
   }
 }
@@ -80,7 +80,7 @@ void Machine::draw_sel_digit(Gl2D& gl, int x, int y, int d) {
   const auto v0 = static_cast<float>(static_cast<double>(d / 5) * 0.19921875);
   const float u1 = u0 + 0.19921875f, v1 = v0 + 0.19921875f;
   const auto fx = static_cast<float>(x), fy = static_cast<float>(y);
-  gl.quad(time_tex_.id, {fx, fy + 51, u0, v0}, {fx, fy, u0, v1}, {fx + 51, fy, u1, v1}, {fx + 51, fy + 51, u1, v0});
+  gl.tile(time_tex_.id, time_tex_.width, time_tex_.height, {fx, fy + 51, u0, v0}, {fx, fy, u0, v1}, {fx + 51, fy, u1, v1}, {fx + 51, fy + 51, u1, v0});
 }
 
 void Machine::draw_sel_timer(Gl2D& gl, int value) {

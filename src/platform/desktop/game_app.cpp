@@ -122,9 +122,10 @@ class DesktopHost : public Host {
     if (cached != textures_.end()) return cached->second;
     Texture texture;
     if (std::optional<Pixels> image = pixels(path)) {
-      // No light lines along the pictures' edges when scaled up (see bleed_transparent). Not in
-      // upload(): the 3D backgrounds' models upload there, and some are drawn without blending.
-      bleed_transparent(*image);
+      // No light lines along the pictures' edges when scaled up (see bleed_transparent and
+      // bleeds_transparent). Not in upload(): the 3D backgrounds' models upload there, and some
+      // are drawn without blending.
+      if (bleeds_transparent(path)) bleed_transparent(*image);
       texture = upload(0, *image);
     }
     textures_.emplace(path, texture);

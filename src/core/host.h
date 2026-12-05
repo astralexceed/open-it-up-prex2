@@ -58,6 +58,20 @@ inline void bleed_transparent(Pixels& p) {
   }
 }
 
+// Which pictures of the library take bleed_transparent when loaded. The BGAs have blends
+// that use a transparent texel's colour (2 SRC_ALPHA_SATURATE / SRC_COLOR, 3 DST_COLOR /
+// SRC_ALPHA, 4 ONE_MINUS_DST_COLOR / ONE_MINUS_SRC_COLOR), and a texture is shared by its
+// file name with every later BGA that names it. Only the interface's pictures do, which the
+// BGAs draw with blends 0 and 1 alone (or not at all): 00.dat's but font.tga, which some
+// BGAs draw with blends 3 and 4, and the selection's cards, jackets and timer.
+inline bool bleeds_transparent(const std::string& path) {
+  if (path == "png/00/font") return false;
+  for (const char* folder : {"png/00/", "png/90/", "png/99/", "png/select/"}) {
+    if (path.rfind(folder, 0) == 0) return true;
+  }
+  return false;
+}
+
 // What the engine needs from the platform. Paths are relative to the extracted library,
 // without the extension: "bga/81", "spr/00/arrow541", "png/00/font", "charts/tasha_e1".
 inline constexpr int kTrackSelect = -1;
