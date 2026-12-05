@@ -70,11 +70,10 @@ StageCfg parse_stage_cfg(const std::string& text) {
     if (head == "S") {
       StageSong song;
       song.level = std::atoi(token(line, i, " \n\r\t").c_str()) & 0xff;
+      // The level stays as written (DIVISION's songs are 99): this program has no "- 10"
+      // for levels over 11.
       if (song.level != 0) {
-        if (song.level > 11) {
-          song.flag = 1;
-          song.level -= 10;
-        }
+        song.flag = 1;
         song.id = std::atoi(token(line, i, " \n\r\t").c_str()) & 0xffff;
       }
       cfg.songs.push_back(song);
