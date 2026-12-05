@@ -99,9 +99,10 @@ class WebHost : public piu::Host {
     if (cached != textures_.end()) return cached->second;
     piu::Texture texture;
     if (std::optional<piu::Pixels> image = pixels(path)) {
-      // No light lines along the pictures' edges when scaled up (see bleed_transparent). Not in
-      // upload(): the 3D backgrounds' models upload there, and some are drawn without blending.
-      piu::bleed_transparent(*image);
+      // No light lines along the pictures' edges when scaled up (see bleed_transparent and
+      // bleeds_transparent). Not in upload(): the 3D backgrounds' models upload there, and some
+      // are drawn without blending.
+      if (piu::bleeds_transparent(path)) piu::bleed_transparent(*image);
       texture = upload(0, *image);
     }
     textures_.emplace(path, texture);

@@ -45,6 +45,7 @@ class GlRenderer {
   bool crt_active() const;
   bool prepare_target(int width, int height);
   void draw_content(const DrawList& list);
+  void draw_content_opaque(const DrawList& list);
   void draw_crt(const Rect& screen, int height);
   void draw_bezel(const Rect& box, int height);
 

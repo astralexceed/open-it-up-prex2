@@ -853,7 +853,8 @@ void Machine::draw_battle(Gl2D& gl) {
   const TextureId tex = first.texture.id;
   if (!first.texture.valid()) return;
   const auto cell = [&](float u0, float v0, float u1, float v1) {
-    gl.quad(tex, {0, 48, u0, v0}, {0, 0, u0, v1}, {40, 0, u1, v1}, {40, 48, u1, v0});
+    gl.tile(tex, first.texture.width, first.texture.height, {0, 48, u0, v0}, {0, 0, u0, v1}, {40, 0, u1, v1},
+            {40, 48, u1, v0});
   };
   const auto number = [&](int value) {
     gl.push();
@@ -988,7 +989,7 @@ void Machine::draw_judgment(Gl2D& gl, int player) {
         const int d = value % 10;
         const float u0 = static_cast<float>(d % 5) * 0.171875f, v0 = static_cast<float>(d / 5) * 0.17578125f + 0.65625f;
         const float u1 = u0 + 0.171875f, v1 = v0 + 0.17578125f;
-        gl.quad(combo_texture_.id, {0, 45, u0, v0}, {0, 0, u0, v1}, {44, 0, u1, v1}, {44, 45, u1, v0});
+        gl.tile(combo_texture_.id, combo_texture_.width, combo_texture_.height, {0, 45, u0, v0}, {0, 0, u0, v1}, {44, 0, u1, v1}, {44, 45, u1, v0});
         value /= 10;
         gl.translate(-40, 0);
       }
@@ -1043,7 +1044,7 @@ void Machine::draw_life(Gl2D& gl, int player) {
   const float u0 = static_cast<float>(low) * 0.00390625f;
   const auto high = static_cast<std::int32_t>(static_cast<std::uint32_t>(six) + 2u);
   // A strip from x to the left edge of the screen at most (the NaN frame).
-  const auto strip = [&](TextureId tex, double xa, double ua, double xb, double ub, float va, float vb, float left) {
+  const auto strip = [&](const Texture& tex, double xa, double ua, double xb, double ub, float va, float vb, float left) {
     if (xa < left && xb > xa) {
       ua += (left - xa) * (ub - ua) / (xb - xa);
       xa = left;
@@ -1053,7 +1054,7 @@ void Machine::draw_life(Gl2D& gl, int player) {
     }
     const auto x0 = static_cast<float>(xa), x1 = static_cast<float>(xb);
     const auto u0f = static_cast<float>(ua), u1f = static_cast<float>(ub);
-    gl.quad(tex, {x0, 22, u0f, va}, {x0, 6, u0f, vb}, {x1, 6, u1f, vb}, {x1, 22, u1f, va});
+    gl.tile(tex.id, tex.width, tex.height, {x0, 22, u0f, va}, {x0, 6, u0f, vb}, {x1, 6, u1f, vb}, {x1, 22, u1f, va});
   };
   const bool blink = steady_hud_ || (game_frames_ & 1) == 0;
   const bool flash = steady_hud_ || game_frames_ % 3 == 0;
@@ -1071,10 +1072,10 @@ void Machine::draw_life(Gl2D& gl, int player) {
       gl.translate(67, 438);
       const SprPiece* bar = hud_w_[3].pieces.empty() ? nullptr : &hud_w_[3].pieces[0];
       if (bar != nullptr && bar->texture.valid()) {
-        strip(bar->texture.id, -1, 0, x_first, u_first, 0.71484375f, 0.7734375f, -67);
+        strip(bar->texture, -1, 0, x_first, u_first, 0.71484375f, 0.7734375f, -67);
         if (width >= 255) {
           gl.translate(244, 0);
-          strip(bar->texture.id, -2, 0, static_cast<double>(width) - 256.0, static_cast<double>(u) - 1.0, 0.78125f,
+          strip(bar->texture, -2, 0, static_cast<double>(width) - 256.0, static_cast<double>(u) - 1.0, 0.78125f,
                 0.83984375f, -311);
         }
       }
@@ -1090,10 +1091,10 @@ void Machine::draw_life(Gl2D& gl, int player) {
       gl.color(1, 1, 1, 1);
     } else if (ui_.font.valid()) {
       gl.translate(175, 445);
-      strip(ui_.font.id, -1, 0, x_first, u_first, 0.84765625f, 0.91796875f, -175);
+      strip(ui_.font, -1, 0, x_first, u_first, 0.84765625f, 0.91796875f, -175);
       if (width >= 255) {
         gl.translate(244, 0);
-        strip(ui_.font.id, -1, 0, static_cast<double>(width) - 255.0, static_cast<double>(u) - 1.0, 0.56640625f, 0.625f,
+        strip(ui_.font, -1, 0, static_cast<double>(width) - 255.0, static_cast<double>(u) - 1.0, 0.56640625f, 0.625f,
               -419);
       }
     }
@@ -1103,9 +1104,9 @@ void Machine::draw_life(Gl2D& gl, int player) {
     gl.translate(player == 0 ? 22.0f : 365.0f, 443);
     if (bar != nullptr && bar->texture.valid()) {
       if (player == 0) {
-        strip(bar->texture.id, low, u0, 256, 1, 0.56640625f, 0.625f, -22);
+        strip(bar->texture, low, u0, 256, 1, 0.56640625f, 0.625f, -22);
       } else {
-        strip(bar->texture.id, high, u0, -1, 1, 0.56640625f, 0.625f, -365);
+        strip(bar->texture, high, u0, -1, 1, 0.56640625f, 0.625f, -365);
       }
     }
     gl.pop();
@@ -1366,7 +1367,7 @@ void Machine::draw_big_number(Gl2D& gl, int x, int y, int value, int digits) {
     const float u0 = static_cast<float>(d % 8) * 0.125f, v0 = static_cast<float>(d / 8) * 0.12109375f + 0.296875f;  // PREX 2: from 0.2969
     const float u1 = u0 + 0.125f, v1 = v0 + 0.12109375f;
     const auto fx = static_cast<float>(x), fy = static_cast<float>(y);
-    gl.quad(ui_.font.id, {fx, fy + 31, u0, v0}, {fx, fy, u0, v1}, {fx + 32, fy, u1, v1}, {fx + 32, fy + 31, u1, v0});
+    gl.tile(ui_.font.id, ui_.font.width, ui_.font.height, {fx, fy + 31, u0, v0}, {fx, fy, u0, v1}, {fx + 32, fy, u1, v1}, {fx + 32, fy + 31, u1, v0});
     value /= 10;
     x -= 22;
   }
