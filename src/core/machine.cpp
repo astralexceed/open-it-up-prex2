@@ -56,6 +56,13 @@ bool Machine::start() {
   if (const std::optional<std::string> text = host_.read_text("spr/00/arrowetc")) {
     arrow_etc_ = load_sp2(host_, "00", *text);
   }
+  // The arrows' .SP2 are loaded at power on too (arrow01, arrow02 and arrow03.tga): a later
+  // BGA that names one of them gets these, not its own (the help's 03.dat has older ones).
+  for (const Sp2* sp2 : {&ui_.arrow541, &ui_.arrow542, &ui_.arrow543, &ui_.arrow544, &ui_.arrow545, &arrow_etc_}) {
+    for (const Sp2Piece& piece : sp2->pieces) {
+      if (piece.texture.valid()) resident_textures_.emplace(piece.texture_name, piece.texture);
+    }
+  }
   // The HUD of 00.dat: 01-05.spr (single), w01-w05.spr (DOUBLE), m01-m05.spr (the stage's
   // sign), arrowf.spr (the receptors' rings) and BATTLE's board.
   char name[32];
